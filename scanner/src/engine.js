@@ -475,6 +475,18 @@ const SINK_PATTERNS=[{regex:/(?:db|database|collection|model|query|cursor|sessio
 {regex:/\bDirContext\s*\.\s*search\s*\(|\bldapContext\s*\.\s*search\s*\(|\binitialDirContext\s*\.\s*search\s*\(/gi,type:"Java LDAP Search",severity:"high",vuln:"LDAP Injection",cwe:"CWE-90",stride:"Tampering",langScope:/\.java$/i},
 // Java XPath injection
 {regex:/\bXPathFactory\s*\.\s*newInstance\s*\(\s*\)|\bxpath\s*\.\s*compile\s*\(|\bxpath\s*\.\s*evaluate\s*\(/g,type:"Java XPath",severity:"medium",vuln:"XPath Injection",cwe:"CWE-643",stride:"Tampering",langScope:/\.java$/i},
+// Java XXE Injection (FindSecBugs: XXE_DOCUMENT, XXE_XMLINPUTFACTORY)
+{regex:/\b(?:DocumentBuilderFactory|XMLInputFactory|SAXParserFactory|TransformerFactory)\s*\.\s*newInstance\s*\(/g,type:"Java XML Factory Creation",severity:"medium",vuln:"XML External Entity (XXE) Injection",cwe:"CWE-611",stride:"Information Disclosure",langScope:/\.java$/i},
+// Java Insecure / Weak Cryptographic Ciphers (FindSecBugs: CIPHER_INTEGRITY)
+{regex:/\bCipher\s*\.\s*getInstance\s*\(\s*['"](?:DES|DESede|Blowfish|RC4|RC2|AES\/ECB\/[^'"]*)['"]\s*\)/gi,type:"Java Insecure Cipher",severity:"high",vuln:"Weak Cryptographic Cipher (ECB/DES)",cwe:"CWE-327",stride:"Information Disclosure",readsStringContent:true,langScope:/\.java$/i},
+// Java JNDI Injection / Remote Class Loading (FindSecBugs: JNDI_INJECTION)
+{regex:/\b(?:ctx|context|initialContext|dirContext)\s*\.\s*lookup\s*\(\s*(?!['"][^'"]*['"]\s*\))/gi,type:"Java JNDI Lookup",severity:"critical",vuln:"JNDI Remote Class Loading Injection",cwe:"CWE-74",stride:"Elevation of Privilege",langScope:/\.java$/i},
+// Java Broken SSL Hostname Verification (FindSecBugs: WEAK_HOSTNAME_VERIFIER)
+{regex:/public\s+boolean\s+verify\s*\(\s*String\s+\w+\s*,\s*SSLSession\s+\w+\s*\)\s*\{\s*return\s+true\s*;\s*\}/g,type:"Java Hostname Verifier Bypass",severity:"high",vuln:"Insecure HostnameVerifier (Allows All SSL Certificates)",cwe:"CWE-295",stride:"Spoofing",langScope:/\.java$/i},
+// Java Insecure Cookie Flag Missing (FindSecBugs: INSECURE_COOKIE)
+{regex:/\bnew\s+Cookie\s*\(/g,type:"Java Cookie Instantiation",severity:"low",vuln:"Insecure Cookie Flag Missing (HttpOnly/Secure)",cwe:"CWE-1004",stride:"Information Disclosure",langScope:/\.java$/i},
+// Java Spring Data JPA Dynamic JPQL Injection (FindSecBugs: HQL_INJECTION)
+{regex:/@Query\s*\(\s*(?:value\s*=)?\s*['"][^'"]*['"]\s*\+\s*/g,type:"Java Spring JPA Annotation SQLi",severity:"high",vuln:"JPQL/HQL Injection in Annotation",cwe:"CWE-89",stride:"Tampering",langScope:/\.java$/i},
 // Prisma raw queries — `.$queryRaw\`...\`` and `.$executeRaw\`...\``. Tagged
 // templates (no parens) are handled by the regex below since the first char
 // after the method is `.
